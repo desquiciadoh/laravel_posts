@@ -9,10 +9,22 @@
   <body>
 
     <header>
-      <div class="site">PLposts</div>
+      <a href="/" class="site">PLposts</a>
       <div class="nav">
-        <div onclick="window.location.href='/posts'">Статьи</div>
-        <div onclick="window.location.href='/posts/admin'">Написать статью</div>
+        <a href="{{ route('post.index') }}">Статьи</a>
+
+        @auth
+          <a href="{{ route('logout') }}"
+             onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+            {{ Auth::user()->name }} (Выйти)
+          </a>
+
+          <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+            @csrf
+          </form>
+        @else
+          <a href="{{ route('login') }}">Войти</a>
+        @endauth
       </div>
     </header>
 

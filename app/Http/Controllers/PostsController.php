@@ -1,146 +1,158 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Post;
+use Illuminate\Support\Facades\Auth;
 
 class PostsController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('auth')->except([
+            'index',
+            'show',
+            'find',
+            'read'
+        ]);
+    }
 
+    public function index()
+    {
+        $posts = Post::all();
+        return view('post.index', compact('posts'));
+    }
 
-  public function index()
-  {
-    $posts = Post::all();
-    return view('post.index', compact('posts'));
-  }
+    public function show($id)
+    {
+        $post = Post::findOrFail($id);
+        return view('post.show', compact('post'));
+    }
 
+    public function find()
+    {
+        return view('post.find');
+    }
 
-  public function show($id)
-   {
-       $post = Post::findOrFail($id);
-       return view('post.show', compact('post'));
-   }
+    public function read()
+    {
+        request()->validate([
+            'id' => 'required|integer|exists:posts,id',
+        ]);
 
-   public function create()
-   {
-     return view('post.create');
-   }
+        return redirect()->route('post.show', request()->id);
+    }
 
+    public function admin()
+    {
+        $posts = Post::all();
+        $user = Auth::user();
 
-   public function store()
-   {
-     $data = request()->validate([
-       'title' => 'string',
-       'message' => 'string',
-       'imgURL' => 'string'
-     ]);
-     Post::create($data);
-     return redirect()->route('post.index')->with('success', 'Пост создан');
-   }
+        return view('admin', compact('posts', 'user'));
+    }
 
+    public function create()
+    {
+        return view('post.create');
+    }
 
-   public function admin()
-   {
-     return view('admin');
-   }
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'message' => 'required|string',
+            'imgURL' => 'nullable|url',
+            'author' => 'required|string|max:100',
+        ]);
 
+        Post::create([
+            'title' => $validated['title'],
+            'message' => $validated['message'],
+            'imgURL' => $validated['imgURL'],
+            'author' => $validated['author'],
+            'user_id' => Auth::id(),
+        ]);
 
-   public function edit()
-   {
-     return view('post.edit');
-   }
+        return redirect()->route('post.index')->with('success', 'Пост создан');
+    }
 
+    public function edit()
+    {
+        return view('post.edit');
+    }
 
-   public function update()
-   {
-     $data = request()->validate([
-      'id' => 'required|integer|exists:posts,id',
-        'title' => 'nullable|string|max:255',
-       'message' => 'nullable|string',
-       'imgURL' => 'nullable|url',
-     ]);
+    public function update(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|integer|exists:posts,id',
+            'title' => 'nullable|string|max:255',
+            'message' => 'nullable|string',
+            'imgURL' => 'nullable|url',
+            'author' => 'nullable|string|max:100',
+        ]);
 
-     $post = Post::findOrFail($data['id']);
+        $post = Post::findOrFail($request->id);
 
-     if (!$post)
-     {
-       return redirect()->route('/posts/edit')->with('info', 'Такого поста нет');
-     }
+        if ($request->filled('title')) {
+            $post->title = $request->title;
+        }
 
-     if (request()->filled('title')) {
-       $post->title = $data['title'];
-     }
+        if ($request->filled('message')) {
+            $post->message = $request->message;
+        }
 
-     if (request()->filled('message')) {
-       $post->message = $data['message'];
-     }
+        if ($request->filled('imgURL')) {
+            $post->imgURL = $request->imgURL;
+        }
 
-     if (request()->filled('imgURL')) {
-       $post->imgURL = $data['imgURL'];
-     }
+        if ($request->filled('author')) {
+            $post->author = $request->author;
+        }
 
-     $post->save();
+        $post->save();
 
-     return redirect()->route('post.index')->with('success', 'Пост обновлён');
-   }
+        return redirect()->route('post.index')->with('success', 'Пост обновлён');
+    }
 
+    public function deletePage()
+    {
+        return view('post.delete');
+    }
 
-   public function find()
-   {
-     return view('post.find');
-   }
+    public function destroy(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|integer|exists:posts,id',
+        ]);
 
+        $post = Post::findOrFail($request->id);
+        $post->delete();
 
-   public function read()
-   {
-       request()->validate([
-           'id' => 'required|integer|exists:posts,id',
-       ]);
+        return redirect()->route('post.index')->with('success', 'Пост удалён');
+    }
 
-       return redirect()->route('post.show', request()->id);
-   }
+    public function restorePage()
+    {
+        $deletedPosts = Post::onlyTrashed()->get();
+        return view('post.restore', compact('deletedPosts'));
+    }
 
+    public function restore(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|integer|exists:posts,id',
+        ]);
 
-   public function deletePage()
-   {
-     return view('post.delete');
-   }
+        $post = Post::withTrashed()->findOrFail($request->id);
 
+        if ($post->trashed()) {
+            $post->restore();
+            return redirect()->route('post.index')->with('success', 'Пост восстановлен');
+        }
 
-   public function destroy()
-   {
-     request()->validate([
-        'id' => 'required|integer|exists:posts,id',
-    ]);
-    $post = Post::findOrFail(request()->id);
-    $post->delete();
-
-    return redirect()->route('post.index');
-   }
-
-
-   public function restorePage()
-   {
-     return view('post.restore');
-   }
-
-
-   public function restore()
-   {
-     request()->validate([
-       'id' => 'required|integer|exists:posts,id',
-     ]);
-
-     $post = Post::withTrashed()->findOrFail(request()->id);
-
-     if ($post->trashed())
-     {
-       $post->restore();
-       return redirect()->route('post.index')->with('success', 'Пост восстановлен');
-     }
-
-     return redirect()->route('post.index')->with('info', 'Пост уже активен');
-   }
+        return redirect()->route('post.index')->with('info', 'Пост уже активен');
+    }
 
    // show($id){$post=Post::findOrFail($id);...}
    // show(Post $post){...}

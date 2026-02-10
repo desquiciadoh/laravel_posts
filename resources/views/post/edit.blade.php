@@ -5,40 +5,89 @@
     <title>Update Post — PLposts</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
-      html, body {
-        background-color: #222;
-        margin: 0;
-        padding: 0;
-        font-family: 'Roboto', Arial, sans-serif;
-        color: #fff;
-      }
+    html, body {
+      background-color: #222;
+      margin: 0;
+      padding: 0;
+      font-family: 'Roboto', Arial, sans-serif;
+      color: #fff;
+    }
 
-      header {
-        background-color: #333;
-        padding: 15px 5%;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
+    header {
+      background-color: #333;
+      padding: 15px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
 
-      .site {
-        font-size: 24px;
-        font-weight: bold;
-      }
+    .site {
+      font-size: 24px;
+      font-weight: bold;
+      color: #fff;
+      text-decoration: none;
+      letter-spacing: 1px;
+    }
 
-      .nav {
-        display: flex;
-        gap: 20px;
-      }
+    .site:hover {
+      opacity: 0.9;
+    }
 
-      .nav div {
-        cursor: pointer;
-        opacity: 0.9;
-      }
+    .nav {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
 
-      .nav div:hover {
-        opacity: 1;
-      }
+    .nav a {
+      color: #ccc;
+      text-decoration: none;
+      font-weight: 500;
+      padding: 8px 15px;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .nav a:hover {
+      color: #fff;
+      background-color: #2a2a2a;
+    }
+
+    .nav .active {
+      color: #fff;
+      background-color: #444;
+    }
+
+    .alert {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .alert-success {
+      background-color: #2a4a2a;
+      color: #88ff88;
+      border: 1px solid #3a6a3a;
+    }
+
+    .alert-info {
+      background-color: #2a3a4a;
+      color: #88aaff;
+      border: 1px solid #3a5a6a;
+    }
+
+    .alert-error {
+      background-color: #4a2a2a;
+      color: #ff8888;
+      border: 1px solid #6a3a3a;
+    }
 
       main {
         display: flex;
@@ -144,10 +193,24 @@
   <body>
 
     <header>
-      <div class="site">PLposts</div>
+      <a href="/" class="site">PLposts</a>
       <div class="nav">
-        <div onclick="window.location.href='/posts'">Статьи</div>
-        <div onclick="window.location.href='/posts/admin'">Написать статью</div>
+        <a href="{{ route('post.index') }}">Статьи</a>
+
+        @auth
+          <a href="{{ route('post.create') }}">Написать статью</a>
+          <a href="{{ route('post.admin') }}">Админка</a>
+          <a href="{{ route('logout') }}"
+             onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+            👤 {{ Auth::user()->name }} (Выйти)
+          </a>
+
+          <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+            @csrf
+          </form>
+        @else
+          <a href="{{ route('login') }}">Войти</a>
+        @endauth
       </div>
     </header>
 
@@ -156,12 +219,12 @@
         <div class="page-title">Редактировать пост</div>
 
         <form action="{{ route('post.update') }}" method="post">
-          @csrf
-          @method('patch')
+        @csrf
+        @method('PATCH')
 
-          <div class="form-group">
+        <div class="form-group">
             <label for="id">ID поста</label>
-            <input placeholder="Enter post ID" type="text" class="form-control" id="id" name="id">
+            <input type="text" class="form-control" id="id" name="id" placeholder="Enter post ID">
 
             <label for="title">Название</label>
             <input type="text" class="form-control" id="title" name="title" placeholder="Enter post title">
@@ -171,10 +234,13 @@
 
             <label for="imgURL">Ссылка на изображение</label>
             <input type="text" class="form-control" id="imgURL" name="imgURL" placeholder="Enter image URL">
-          </div>
 
-          <button type="submit" class="button">Обновить</button>
-        </form>
+            <label for="author">Автор</label>
+            <input type="text" class="form-control" id="author" name="author" placeholder="Enter author name">
+        </div>
+
+        <button type="submit" class="button">Обновить</button>
+    </form>
       </div>
     </main>
     <script>
