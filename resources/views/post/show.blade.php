@@ -22,9 +22,27 @@
         <div class="post-content">
           <div class="post-title">{{ $post->title }}</div>
           <div class="post-message">{{ $post->message }}</div>
+
+          <div class="post-meta">
+            <div class="post-author">
+              <span class="meta-label">Автор:</span>
+              <span class="meta-value">{{ $post->author }}</span>
+            </div>
+            <div class="post-date">
+              <span class="meta-label">Дата публикации:</span>
+              <span class="meta-value">{{ $post->created_at->format('d.m.Y') }}</span>
+            </div>
+          </div>
+
+          @if($post->created_at != $post->updated_at)
+            <div class="post-updated">
+              <span class="updated-label">Обновлено:</span>
+              <span class="updated-date">{{ $post->updated_at->format('d.m.Y H:i') }}</span>
+            </div>
+          @endif
         </div>
       </div>
     </main>
-    
+
   </body>
 </html>

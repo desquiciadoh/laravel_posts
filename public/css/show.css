@@ -34,7 +34,7 @@ header .nav div
   opacity: 0.9;
 }
 
-header.nav div:hover
+header .nav div:hover
 {
   opacity: 1;
 }
@@ -84,4 +84,80 @@ main
   line-height: 1.6;
   color: #ccc;
   white-space: pre-wrap;
+  margin-bottom: 30px;
+}
+
+.post-meta
+{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-radius: 0px;
+  border-top: 2px solid #666;
+}
+
+.post-author,
+.post-date
+{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta-label
+{
+  font-weight: 500;
+  color: #888;
+  font-size: 14px;
+}
+
+.meta-value
+{
+  font-weight: 600;
+  color: lightgrey;
+  font-size: 15px;
+}
+
+.post-updated
+{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background-color: #3a3a2a;
+  border-left: 3px solid #ffd700;
+  border-radius: 6px;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.updated-label
+{
+  font-weight: 600;
+  color: lightgrey;
+}
+
+.updated-date
+{
+  color: lightgrey;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .post-container {
+    width: 90%;
+  }
+
+  .post-meta {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .post-author,
+  .post-date {
+    justify-content: center;
+    width: 100%;
+  }
 }
